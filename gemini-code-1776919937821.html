@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapters | Premium Book Selection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; background-color: #fafaf9; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Smooth Color Morphing Hero */
+        @keyframes colorMorph {
+            0% { background-color: #fef3c7; } /* Yellow */
+            33% { background-color: #0f172a; } /* Dark Blue/Black */
+            66% { background-color: #ffffff; } /* White */
+            100% { background-color: #fef3c7; }
+        }
+        .hero-animated { animation: colorMorph 15s infinite ease-in-out; transition: color 0.5s ease; }
+        .dark-text-mode h2, .dark-text-mode p { color: white !important; }
+
+        /* UI Animations */
+        .side-bag { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 100; }
+        .side-bag.active { transform: translateX(0); }
+        .modal { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(5px); z-index: 200; }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { transform: translateY(20px); transition: transform 0.3s ease; }
+        .modal.active .modal-content { transform: translateY(0); }
+        .hidden-view { display: none !important; }
+        
+        .product-card { transition: all 0.3s ease; }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 25px 30px -10px rgb(0 0 0 / 0.1); }
+
+        /* Toast Notification */
+        #toast { transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        #toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body class="text-slate-900 overflow-x-hidden relative">
+
+    <div class="bg-amber-500 text-white text-center py-2.5 text-xs font-bold tracking-widest uppercase">
+        🎉 FESTIVAL SALE: Extra discounts on all Manga and Fiction collections!
+    </div>
+
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+        <h1 onclick="showView('home-view')" class="text-3xl font-bold tracking-tighter text-teal-900 cursor-pointer italic font-serif uppercase">Chapters<span class="text-amber-500">.</span></h1>
+        
+        <div class="hidden md:flex flex-1 max-w-xl mx-12">
+            <div class="relative w-full">
+                <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Search titles, authors, or genres..." 
+                       class="w-full pl-6 pr-4 py-3 rounded-full border border-slate-200 bg-slate-50 outline-none focus:ring-2 focus:ring-teal-500 transition-shadow text-sm">
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="toggleBag()" class="bg-teal-900 text-white px-6 py-3 rounded-full hover:bg-teal-800 transition shadow-xl shadow-teal-900/20 text-sm font-bold flex items-center gap-2">
+                Bag <span id="bag-count" class="bg-amber-500 text-teal-900 px-2 py-0.5 rounded-full text-xs">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <div id="bag-display" class="side-bag fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white shadow-2xl flex flex-col border-l border-slate-100">
+        <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+            <h2 class="text-2xl font-bold font-serif text-teal-950">Your Bag</h2>
+            <button onclick="toggleBag()" class="text-3xl text-slate-400 hover:text-slate-800 transition">&times;</button>
+        </div>
+        <div id="bag-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+        <div class="p-6 bg-slate-50 border-t border-slate-100">
+            <div class="flex justify-between text-xl font-bold mb-6 text-teal-950"><span>Subtotal</span><span id="bag-total">₹0</span></div>
+            <button onclick="proceedToCheckout()" class="w-full bg-teal-900 text-white py-4 rounded-2xl font-bold hover:bg-teal-800 transition shadow-lg text-lg">Secure Checkout</button>
+        </div>
+    </div>
+
+    <main class="min-h-screen">
+        
+        <div id="home-view">
+            <header id="animated-hero" class="hero-animated py-32 px-6 text-center">
+                <h2 class="text-6xl md:text-8xl font-serif text-teal-950 mb-6 leading-tight">Every Book Has a <br><span class="text-amber-600 italic">Second Chapter.</span></h2>
+                <p class="text-lg text-slate-600 max-w-2xl mx-auto font-medium">Premium new books and quality-checked pre-loved favorites, delivered to your door.</p>
+            </header>
+
+            <section class="py-16 container mx-auto px-6">
+                <div class="bg-teal-900 p-10 md:p-14 rounded-[3rem] text-white shadow-2xl flex flex-col md:flex-row items-center gap-10 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-teal-800 rounded-full blur-3xl opacity-50 -mr-20 -mt-20"></div>
+                    <div class="flex-1 z-10">
+                        <h4 class="text-4xl font-serif italic text-amber-400 mb-6">Our Quality Promise</h4>
+                        <p class="text-teal-50 text-lg leading-relaxed font-light">
+                            We sell both new and pre-loved books. While our new books come fresh from publishers, 
+                            <strong class="text-white font-bold underline decoration-amber-400 underline-offset-4">every used book</strong> is manually inspected 
+                            for missing pages, readable text, and spine strength before it ever reaches your hands.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container mx-auto px-6 py-12">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+                    <h2 class="text-4xl font-bold font-serif text-teal-950">The Library</h2>
+                    <div class="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-full">
+                        <button onclick="filterCategory('All')" class="px-5 py-2.5 rounded-full bg-white text-teal-900 text-sm font-bold shadow-sm transition">All</button>
+                        <button onclick="filterCategory('Academic')" class="px-5 py-2.5 rounded-full text-slate-500 hover:text-teal-900 text-sm font-bold transition">Academic</button>
+                        <button onclick="filterCategory('Fiction')" class="px-5 py-2.5 rounded-full text-slate-500 hover:text-teal-900 text-sm font-bold transition">Fiction</button>
+                        <button onclick="filterCategory('Manga')" class="px-5 py-2.5 rounded-full text-slate-500 hover:text-teal-900 text-sm font-bold transition">Manga</button>
+                    </div>
+                </div>
+                <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"></div>
+            </section>
+        </div>
+
+        <div id="checkout-view" class="hidden-view py-16 max-w-2xl mx-auto px-6">
+            <button onclick="showView('home-view')" class="text-slate-500 hover:text-teal-900 font-bold mb-8 flex items-center gap-2 transition">← Back to Library</button>
+            <h2 class="text-4xl font-serif text-teal-950 mb-2">Secure Checkout</h2>
+            <p class="text-slate-500 mb-8">Please provide your details for delivery.</p>
+            
+            <form id="checkoutForm" onsubmit="handleCheckoutSubmit(event)" class="space-y-6">
+                <input type="hidden" name="_subject" value="🚀 NEW ORDER RECEIVED!">
+                <input type="hidden" name="Order_Details" id="hidden-order-list">
+                <input type="hidden" name="_captcha" value="false">
+
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-2">Full Name *</label>
+                        <input type="text" name="Name" required placeholder="John Doe" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-2">Shipping Address *</label>
+                        <textarea name="Address" required placeholder="House No, Street, Landmark, City, Pincode" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl h-32 outline-none focus:ring-2 focus:ring-teal-500 transition"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-2">Phone Number *</label>
+                            <input type="tel" name="Phone" required placeholder="10-digit mobile number" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-2">Email <span class="text-slate-400 font-normal">(Optional)</span></label>
+                            <input type="email" name="Email" placeholder="you@example.com" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-5 bg-amber-50 border border-amber-200 rounded-2xl flex gap-4 items-start">
+                    <span class="text-2xl">🚚</span>
+                    <p class="text-amber-900 text-sm font-medium leading-relaxed">
+                        <strong>Cash on Delivery selected.</strong> You do not need to pay online right now. Our owner will contact you personally to confirm your order and arrange payment/delivery!
+                    </p>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-teal-900 text-white py-5 rounded-2xl font-bold text-lg shadow-xl shadow-teal-900/20 hover:bg-teal-800 transition flex justify-center items-center">
+                    Place Order Now
+                </button>
+            </form>
+        </div>
+
+        <div id="thank-you-view" class="hidden-view py-32 max-w-xl mx-auto px-6 text-center">
+            <div class="w-24 h-24 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-5xl mx-auto mb-8 shadow-inner">
+                ✓
+            </div>
+            <h2 class="text-5xl font-serif text-teal-950 mb-6">Order Placed!</h2>
+            <p class="text-xl text-slate-600 mb-4 leading-relaxed font-medium">
+                Thanks for purchasing from here!
+            </p>
+            <p class="text-slate-500 mb-10">
+                Your order details have been securely sent. <strong class="text-teal-900">The owner will contact you personally</strong> to confirm your order and arrange the delivery. 
+            </p>
+            <button onclick="resetAndGoHome()" class="bg-teal-900 text-white px-8 py-4 rounded-full font-bold hover:bg-teal-800 transition">
+                Return to Library
+            </button>
+        </div>
+    </main>
+
+    <div class="fixed bottom-6 right-6 flex flex-col gap-3 z-40">
+        <button onclick="openModal('sellModal')" class="bg-amber-500 text-white p-4 rounded-full shadow-xl hover:bg-amber-600 transition flex items-center justify-center group relative">
+            <span class="absolute right-14 bg-slate-800 text-white text-xs px-3 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition whitespace-nowrap">Customer: Sell to us</span>
+            📚
+        </button>
+        <button onclick="openModal('addModal')" class="bg-teal-900 text-white p-4 rounded-full shadow-xl hover:bg-teal-800 transition flex items-center justify-center group relative">
+            <span class="absolute right-14 bg-slate-800 text-white text-xs px-3 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition whitespace-nowrap">Admin: Add Book</span>
+            ➕
+        </button>
+    </div>
+
+    <div id="addModal" class="modal fixed inset-0 flex justify-center items-center p-4">
+        <div class="absolute inset-0 bg-slate-900/40" onclick="closeModal('addModal')"></div>
+        <div class="modal-content bg-white w-full max-w-md rounded-3xl p-8 relative z-10 shadow-2xl">
+            <h3 class="text-2xl font-serif font-bold text-teal-950 mb-6">Add New Product</h3>
+            <form onsubmit="handleAdminAddProduct(event)" class="space-y-4">
+                <input type="text" id="add-title" required placeholder="Book Title" class="w-full p-4 bg-slate-50 border rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="add-price" required placeholder="Price (₹)" class="w-full p-4 bg-slate-50 border rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    <select id="add-cat" class="w-full p-4 bg-slate-50 border rounded-xl outline-none focus:ring-2 focus:ring-teal-500 text-slate-500">
+                        <option value="Fiction">Fiction</option>
+                        <option value="Academic">Academic</option>
+                        <option value="Manga">Manga</option>
+                    </select>
+                </div>
+                <select id="add-cond" class="w-full p-4 bg-slate-50 border rounded-xl outline-none focus:ring-2 focus:ring-teal-500 text-slate-500 mb-4">
+                    <option value="New">Condition: New</option>
+                    <option value="Used">Condition: Used</option>
+                </select>
+                <div class="flex gap-4 pt-2">
+                    <button type="button" onclick="closeModal('addModal')" class="flex-1 py-4 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition">Cancel</button>
+                    <button type="submit" class="flex-1 bg-teal-900 text-white py-4 rounded-xl font-bold hover:bg-teal-800 transition">Add to Store</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="sellModal" class="modal fixed inset-0 flex justify-center items-center p-4">
+        <div class="absolute inset-0 bg-slate-900/40" onclick="closeModal('sellModal')"></div>
+        <div class="modal-content bg-white w-full max-w-md rounded-3xl p-8 relative z-10 shadow-2xl">
+            <h3 class="text-2xl font-serif font-bold text-teal-950 mb-2">Sell Your Books</h3>
+            <p class="text-sm text-slate-500 mb-6">Send us the details and we'll contact you with an offer!</p>
+            <form action="https://formsubmit.co/supiriorgamer98@gmail.com" method="POST" class="space-y-4">
+                <input type="hidden" name="_subject" value="📚 CUSTOMER WANTS TO SELL A BOOK">
+                <input type="hidden" name="_next" value=""> <input type="text" name="Customer_Name" required placeholder="Your Name" class="w-full p-4 bg-slate-50 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                <input type="tel" name="Customer_Phone" required placeholder="Your Phone Number" class="w-full p-4 bg-slate-50 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                <textarea name="Book_Details" required placeholder="Book Title, Author, and Condition..." class="w-full p-4 bg-slate-50 border rounded-xl h-24 outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                
+                <div class="flex gap-4 pt-2">
+                    <button type="button" onclick="closeModal('sellModal')" class="flex-1 py-4 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition">Cancel</button>
+                    <button type="submit" class="flex-1 bg-amber-500 text-white py-4 rounded-xl font-bold hover:bg-amber-600 transition shadow-lg">Send Details</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-teal-900 text-white px-6 py-3 rounded-full shadow-2xl font-bold text-sm z-50 flex items-center gap-3">
+        <span>✓</span> <span id="toast-msg">Item added to bag!</span>
+    </div>
+
+    <script>
+        // --- 1. DATA & INVENTORY SYSTEM ---
+        const categories = ["Academic", "Fiction", "Manga"];
+        const bookNames = {
+            Academic: ["Organic Chemistry", "Macroeconomics", "World History", "Physics Part-II", "Python for Data Science", "Calculus Pro"],
+            Fiction: ["The Midnight Library", "Great Expectations", "A Thousand Splendid Suns", "The Alchemist", "Dark Matter"],
+            Manga: ["One Piece Vol. 1", "Jujutsu Kaisen", "Death Note", "Demon Slayer", "Spy x Family"]
+        };
+
+        let inventory = [];
+        // Generate 60 Books
+        for (let i = 1; i <= 60; i++) {
+            const cat = categories[Math.floor(Math.random() * categories.length)];
+            const nameList = bookNames[cat];
+            const baseName = nameList[Math.floor(Math.random() * nameList.length)];
+            const condition = Math.random() > 0.5 ? "Used" : "New";
+            
+            inventory.push({
+                id: `bk-${i}`,
+                title: `${baseName} (#${i})`,
+                price: Math.floor(Math.random() * 400) + 150,
+                discount: condition === "Used" ? Math.floor(Math.random() * (40 - 20) + 20) : 10,
+                category: cat,
+                condition: condition,
+                color: cat === "Academic" ? "bg-blue-50" : (cat === "Manga" ? "bg-rose-50" : "bg-purple-50")
+            });
+        }
+
+        let bag = [];
+
+        // --- 2. UI RENDERING ---
+        function render(items = inventory) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = items.map(book => {
+                const salePrice = Math.floor(book.price * (1 - book.discount/100));
+                return `
+                <div class="product-card group bg-white rounded-[2rem] p-5 border border-slate-100 relative">
+                    <span class="absolute top-4 left-4 bg-teal-900 text-white font-bold px-3 py-1 rounded-full text-[10px] uppercase tracking-wider z-10 shadow-sm">${book.condition}</span>
+                    <span class="absolute top-4 right-4 bg-amber-500 text-white font-bold px-3 py-1 rounded-full text-[10px] shadow-sm z-10">-${book.discount}%</span>
+                    <div class="${book.color} rounded-2xl p-4 mb-5 flex justify-center h-48 items-center text-teal-900/10 font-black text-5xl italic font-serif">Ch.</div>
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">${book.category}</span>
+                    <h3 class="text-lg font-bold text-teal-950 mt-1 mb-4 truncate">${book.title}</h3>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <p class="text-xs text-slate-400 line-through mb-0.5">₹${book.price}</p>
+                            <span class="text-2xl font-bold text-teal-900 leading-none">₹${salePrice}</span>
+                        </div>
+                        <button onclick="addToBag('${book.id}')" class="bg-slate-100 text-teal-900 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-teal-900 hover:text-white transition">Add</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // --- 3. BAG & CHECKOUT LOGIC ---
+        function toggleBag() { document.getElementById('bag-display').classList.toggle('active'); }
+        
+        function showView(viewId) {
+            ['home-view', 'checkout-view', 'thank-you-view'].forEach(v => {
+                document.getElementById(v).classList.add('hidden-view');
+            });
+            document.getElementById(viewId).classList.remove('hidden-view');
+            window.scrollTo(0,0);
+        }
+
+        function addToBag(id) {
+            const b = inventory.find(x => x.id === id);
+            const salePrice = Math.floor(b.price * (1 - b.discount/100));
+            bag.push({...b, salePrice});
+            
+            document.getElementById('bag-count').innerText = bag.length;
+            updateBagList();
+            showToast(`Added ${b.title} to bag!`);
+        }
+
+        function updateBagList() {
+            document.getElementById('bag-items').innerHTML = bag.map((i, index) => `
+                <div class="p-4 bg-white border border-slate-100 rounded-2xl flex justify-between items-center shadow-sm">
+                    <div class="flex-1 min-w-0 pr-4">
+                        <p class="text-sm font-bold text-teal-950 truncate">${i.title}</p>
+                        <p class="text-xs text-slate-500 uppercase">${i.condition}</p>
+                    </div>
+                    <b class="text-teal-900">₹${i.salePrice}</b>
+                    <button onclick="removeFromBag(${index})" class="ml-3 text-red-400 hover:text-red-600 font-bold text-xl">&times;</button>
+                </div>`).join('');
+            
+            const total = bag.reduce((s,i) => s+i.salePrice,0);
+            document.getElementById('bag-total').innerText = `₹${total}`;
+        }
+
+        function removeFromBag(index) {
+            bag.splice(index, 1);
+            document.getElementById('bag-count').innerText = bag.length;
+            updateBagList();
+        }
+
+        function proceedToCheckout() {
+            if (bag.length === 0) return showToast("Your bag is empty!");
+            toggleBag();
+            
+            const total = bag.reduce((s,i) => s+i.salePrice,0);
+            const items = bag.map(i => `${i.title} (₹${i.salePrice})`).join(' | ');
+            document.getElementById('hidden-order-list').value = `TOTAL: ₹${total} --- ITEMS: ${items}`;
+            
+            showView('checkout-view');
+        }
+
+        // --- 4. FORM SUBMISSION (AJAX) ---
+        function handleCheckoutSubmit(e) {
+            e.preventDefault(); // Stop page from refreshing
+            const form = e.target;
+            const btn = document.getElementById('submitBtn');
+            btn.innerHTML = "Processing...";
+            btn.disabled = true;
+
+            // Use fetch to send data silently in the background
+            const formData = new FormData(form);
+            fetch('https://formsubmit.co/ajax/supiriorgamer98@gmail.com', {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Success! Show Thank you page.
+                showView('thank-you-view');
+                bag = []; // Clear bag
+                document.getElementById('bag-count').innerText = "0";
+                updateBagList();
+                form.reset();
+                btn.innerHTML = "Place Order Now";
+                btn.disabled = false;
+            })
+            .catch(error => {
+                showToast("Something went wrong. Please try again.");
+                btn.innerHTML = "Place Order Now";
+                btn.disabled = false;
+            });
+        }
+
+        function resetAndGoHome() {
+            showView('home-view');
+        }
+
+        // --- 5. MODALS & ADMIN TOOLS ---
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function handleAdminAddProduct(e) {
+            e.preventDefault();
+            const title = document.getElementById('add-title').value;
+            const price = document.getElementById('add-price').value;
+            const cat = document.getElementById('add-cat').value;
+            const cond = document.getElementById('add-cond').value;
+            
+            const newBook = {
+                id: `custom-${Date.now()}`,
+                title: title,
+                price: parseInt(price),
+                discount: cond === "Used" ? 30 : 0,
+                category: cat,
+                condition: cond,
+                color: cat === "Academic" ? "bg-blue-50" : (cat === "Manga" ? "bg-rose-50" : "bg-purple-50")
+            };
+
+            inventory.unshift(newBook); // Add to beginning of array
+            render();
+            closeModal('addModal');
+            showToast("Product added to website!");
+            e.target.reset();
+        }
+
+        // --- 6. UTILITIES ---
+        function filterCategory(cat) {
+            render(cat === 'All' ? inventory : inventory.filter(b => b.category === cat));
+        }
+
+        function handleSearch() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            render(inventory.filter(b => b.title.toLowerCase().includes(q) || b.category.toLowerCase().includes(q)));
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Keep Hero Animation aligned with Text Color
+        setInterval(() => {
+            const hero = document.getElementById('animated-hero');
+            if (!hero) return;
+            const color = window.getComputedStyle(hero).backgroundColor;
+            if (color.includes('rgb(15, 23, 42)')) { hero.classList.add('dark-text-mode'); } 
+            else { hero.classList.remove('dark-text-mode'); }
+        }, 500);
+
+        // Initial Render
+        render();
+    </script>
+</body>
+</html>
